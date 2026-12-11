@@ -79,7 +79,7 @@ The traces:
 | `stale_delete`: B stalls, C gets m1, B deletes with the old handle, C times out | 10/10: the delete succeeds, m1 is gone | 0/3: `InvalidParameterValue` "The receipt handle has expired.", m1 comes back | 0/10, the same error |
 | `stale_delete_group`: the same, then B receives again | 10/10: B gets m2 while C has m1 | 0/3: the same error, B gets nothing | 0/10 |
 
-## Fixes (local branches in ~/src/moto, not pushed)
+## Fixes (local branches, not pushed; the diffs for 1 and 4 are in the issues)
 
 - `fix-sqs-fifo-longpoll-group` 6cca6cc: read the groups in flight on
   every pass of the long poll. Test
@@ -111,5 +111,11 @@ python3 matrix.py && ./run-matrix.sh          # TLC in docker, needs ~/.cache/tl
 uvx --from 'moto[server]==5.2.7' moto_server -p 15000 &
 uvx --with boto3 python -I repro/sqs_fifo.py --endpoint http://127.0.0.1:15000 --runs 10
 ```
+
+## Reported
+
+- [moto#10708](https://github.com/getmoto/moto/issues/10708): a long poll returns a message from a group in flight (`StaleGroups`).
+- [moto#10709](https://github.com/getmoto/moto/issues/10709): on a FIFO queue, DeleteMessage with the handle of an earlier receive deletes the message (`AnyHandle`).
+- [moto#10710](https://github.com/getmoto/moto/issues/10710): deduplication forgets deleted messages and ignores `DeduplicationScope` (`DedupPresent`, `IgnoreScope`); open PR [moto#10497](https://github.com/getmoto/moto/pull/10497) fixes both.
 
 The ledger of what was found, checked and reported: [OBSERVATIONS.md](OBSERVATIONS.md).
