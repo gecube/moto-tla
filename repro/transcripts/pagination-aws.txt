@@ -1,0 +1,8 @@
+# prefix tla-pg-4fad2e, AWS us-east-1
+ssm by path, own       as expected: end; returned 7 of 7
+s3 versions, own       as expected: end; returned 7 of 7
+secrets, own           as expected: end; returned 7 of 7
+dynamodb tables, own   as expected: end; returned 7 of 7
+launch configs, own    not run: UnsupportedOperation
+iam roles, head        as expected: end; returned 6 of 6
+log groups, head       as expected: end; returned 6 of 6

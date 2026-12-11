@@ -119,6 +119,7 @@ to be open at once, which a long poll provides.
    timeout ended and nobody received the message again; 4 on a standard
    queue; the DeleteMessageBatch entry error for 4 (the fix reports
    `InvalidParameterValue` per entry by analogy).
-3. Next models: S3 versioning (the null version, delete markers),
-   idempotency tokens on Create calls under SDK retries (relevant to the
-   ack-tla stand), pagination tokens while items are deleted.
+3. ~~Next models: S3 versioning, idempotency tokens, pagination tokens
+   while items are deleted.~~ Done 11.12.2026, all three measured on AWS,
+   nothing reported: [idempotency/NOTES.md](idempotency/NOTES.md),
+   [pagination/NOTES.md](pagination/NOTES.md), [s3v/NOTES.md](s3v/NOTES.md).

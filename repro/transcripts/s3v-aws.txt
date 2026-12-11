@@ -1,0 +1,23 @@
+suspended_delete_version: Two versions, versioning suspended, delete the older one by id.
+  delete v1: {'VersionId': 'S5V6vRnJeGOJEx2ZqTH88a6kymPnRPVO'}
+  left: [('obj', 'v2', True)]
+  -> as documented
+suspended_delete_absent_null: One version, versioning suspended, delete VersionId=null (there is none).
+  delete null: {'VersionId': 'null'}
+  left: [('obj', 'v1', True)]
+  -> as documented
+suspended_delete_with_marker: A delete marker on the key, versioning suspended, then a simple delete.
+  simple delete: {'VersionId': 'null', 'DeleteMarker': True}
+  -> as documented
+suspended_delete_version_with_marker: A delete marker on the key, versioning suspended, delete the object version by id.
+  delete v1: {'VersionId': '3LVX8bcxKcWvHnranWERWBtaGYL9EVS3'}
+  -> as documented
+delete_marker_header: Delete the only delete marker (over an object) by its version id.
+  delete the marker by id: {'VersionId': '2SFWfnN_A1AGyODkuVyFGwSzTh8eBYpg', 'DeleteMarker': True}
+  -> as documented
+put_version_id_suspended: PutObject in a suspended bucket: the VersionId in the response.
+  put: OK
+  -> DIFFERS from the documentation
+copy_version_id_suspended: CopyObject into a suspended bucket: the VersionId in the response.
+  copy: {'VersionId': 'null'}
+  -> as documented

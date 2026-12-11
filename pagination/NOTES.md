@@ -1,7 +1,8 @@
 # Pagination while items are deleted
 
-11.12.2026, moto 5.2.7 and master 198484c. Nothing reported, nothing
-measured on AWS yet.
+11.12.2026, moto 5.2.7 and master 198484c. Nothing reported. Measured on
+AWS the same day (below): AWS returns every item in each loop that moto
+cuts short.
 
 The loop people write to empty an account or a path is to list a page,
 delete what is on it, and ask for the next page with the token. boto3's
@@ -40,8 +41,8 @@ How strong the triggers are:
   boundary: weak. It is worth a line only because for Logs, EventBridge
   and Kinesis the listing stops silently instead of failing.
 - 1-5 are not documented as working on AWS, except 1 through the AWS
-  example and 4 through `DELETING`. Each needs a measurement (below)
-  before it is reported.
+  example and 4 through `DELETING`. Measured on AWS (below): 1-4 and 6
+  (IAM, Logs) return every item there. 5 could not be measured.
 
 ## Model
 
@@ -120,7 +121,23 @@ No issue or PR covers 1-6. Related:
 - [#1864](https://github.com/getmoto/moto/issues/1864) (2019): NextToken
   for GetParametersByPath was added then, as an offset.
 
-## AWS measurement (not run; needs permission)
+## AWS measurement
+
+Run 11.12.2026, us-east-1, the sandbox account
+(`repro/transcripts/pagination-aws.txt`); everything it created was gone
+afterwards (checked by listing each service). 7 items, page size 2:
+
+| Scenario | AWS | moto 5.2.7 (`pagination-aws-script-on-moto-server.txt`) |
+|---|---|---|
+| 2 SSM GetParametersByPath, own | 7 of 7 | 4 of 7 |
+| 1 S3 ListObjectVersions, own | 7 of 7 | 2 of 7 |
+| 3 Secrets Manager ListSecrets, own | 7 of 7 | 4 of 7 |
+| 4 DynamoDB ListTables, own | 7 of 7 | 2 of 7 |
+| 5 Auto Scaling launch configurations, own | not run: CreateLaunchConfiguration answers `UnsupportedOperation` in this account | `ResponseParserError` after 2 |
+| 6 IAM ListRoles, head | 6 of 6 | `InvalidToken` after 2 |
+| 6 Logs DescribeLogGroups, head | 6 of 6 | stops silently after 2 |
+
+How it was run (the script and what it creates):
 
 `repro/pagination_aws.py` runs 1-5 (`own`) and 6 for IAM roles and log
 groups (`head`). It uses 7 items each, page size 2, names with a random

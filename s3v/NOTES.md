@@ -15,7 +15,7 @@ Nothing here is reported or measured on AWS yet.
   ListObjectVersions after each step. `--mask` leaves out what open PRs
   already change, so the search goes past it.
 - **Directed cases:** `repro/s3v_cases.py` runs against moto in-process,
-  moto_server, or `--aws` (not run).
+  moto_server, or `--aws` (run 11.12.2026, below).
 - **Transcripts:** `repro/transcripts/s3v-*.txt`.
 
 ## TLC
@@ -46,8 +46,8 @@ Ranked by how much they matter and how new they are.
 | 4 | Enable, Put, Suspend, Delete | every version gone, no marker | removes the null version, inserts a null marker (DeleteObject) | L2975-L2976 | Covered: #10705 | documented, covered |
 | 5 | Enable, Delete on a key with no versions | no marker, no VersionId | "If bucket versioning is enabled, the operation inserts a delete marker" | `_set_delete_marker` needs an existing key | Covered: #10705 | covered |
 | 6 | Enable, Put, Delete, then GET; GET ?versionId=marker | 404 without `x-amz-delete-marker`; 404 instead of 405 | 404 + `x-amz-delete-marker: true`; 405 for the marker's version ([GetObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_GetObject.html), [Working with delete markers](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeleteMarker.html)) | | Covered: #10428 | documented, covered |
-| 7 | Enable, Put, Delete, DeleteObject(VersionId=marker) | no `DeleteMarker` in the response | "If the object deleted is a delete marker, Amazon S3 sets the response header x-amz-delete-marker to true." (DeleteObject) | moto sets it only when the marker points at another marker; the code comment says "In this scenario, AWS does not return the `delete-marker` header" ([L2999-L3009](https://github.com/getmoto/moto/blob/198484ca2a995963ff7cc0f5e3d3d1cac2fdd87b/moto/s3/models.py#L2999-L3009)). The AWS-verified `test_delete_versioned_bucket_returns_metadata` checks only a marker over a marker (true). | none | **needs AWS measurement**: the docs and moto's comment disagree |
-| 8 | Enable, Suspend, CopyObject (or PutObject) | no `VersionId` in the response | CopyObject: "If you do not enable versioning or suspend it on the destination bucket, the version ID that Amazon S3 generates in the x-amz-version-id response header is always null." ([CopyObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CopyObject.html)). PutObject's page says nothing for suspended | | none | documented for CopyObject; **measure first** (the same sentence covers never-versioned buckets) |
+| 7 | Enable, Put, Delete, DeleteObject(VersionId=marker) | no `DeleteMarker` in the response | "If the object deleted is a delete marker, Amazon S3 sets the response header x-amz-delete-marker to true." (DeleteObject) | moto sets it only when the marker points at another marker; the code comment says "In this scenario, AWS does not return the `delete-marker` header" ([L2999-L3009](https://github.com/getmoto/moto/blob/198484ca2a995963ff7cc0f5e3d3d1cac2fdd87b/moto/s3/models.py#L2999-L3009)). The AWS-verified `test_delete_versioned_bucket_returns_metadata` checks only a marker over a marker (true). | none | **measured on AWS: `DeleteMarker: true`**, as the docs say; moto's comment is wrong |
+| 8 | Enable, Suspend, CopyObject (or PutObject) | no `VersionId` in the response | CopyObject: "If you do not enable versioning or suspend it on the destination bucket, the version ID that Amazon S3 generates in the x-amz-version-id response header is always null." ([CopyObject](https://docs.aws.amazon.com/AmazonS3/latest/API/API_CopyObject.html)). PutObject's page says nothing for suspended | | none | **measured on AWS:** CopyObject returns `VersionId: null` (moto differs); PutObject returns no `VersionId`, as moto does |
 | 9 | ListObjectVersions with versions written in the same millisecond | order and IsLatest follow ms timestamps (stable sort keeps the older first) | "returns object versions in the order in which they were stored, with the most recently stored returned first" | sort key `-unix_time_millis(last_modified)` | Covered: #10705 (`..._with_frozen_clock` tests) | covered |
 
 The replay saw nothing else up to depth 5 (2,818 sequences run with the
@@ -96,7 +96,26 @@ masks, 6 signatures, all listed above). It checked:
 
 Code from these PRs was not run, only read (`gh pr diff`).
 
-## AWS measurement (not run; needs permission for writes to the sandbox)
+## AWS measurement
+
+Run 11.12.2026, us-east-1, the sandbox account, all seven cases
+(`repro/transcripts/s3v-aws.txt`); every bucket was emptied and deleted.
+Against moto 5.2.7 (`s3v-cases-moto-5.2.7.txt`):
+
+| Case | AWS | moto 5.2.7 |
+|---|---|---|
+| `suspended_delete_version` (2) | deletes v1, v2 stays latest | every version gone |
+| `suspended_delete_absent_null` (2) | `VersionId: null`, v1 stays | v1 gone |
+| `suspended_delete_with_marker` (1) | `VersionId: null`, `DeleteMarker: true` | HTTP 500, `AttributeError` |
+| `suspended_delete_version_with_marker` (1) | deletes v1 | HTTP 500, `AttributeError` |
+| `delete_marker_header` (7) | `DeleteMarker: true` | no `DeleteMarker` |
+| `put_version_id_suspended` (8) | no `VersionId` in the response | the same: **not a bug** |
+| `copy_version_id_suspended` (8) | `VersionId: null`, as the CopyObject page says | no `VersionId` |
+
+So 7 and the CopyObject half of 8 are moto differences measured on AWS;
+the PutObject half of 8 matches AWS.
+
+The command:
 
 ```sh
 cd ~/src/moto-tla/repro

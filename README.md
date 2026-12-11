@@ -115,8 +115,8 @@ uvx --with boto3 python -I repro/sqs_fifo.py --endpoint http://127.0.0.1:15000 -
 ## Other models (local, not reported)
 
 - `Idempotency.tla`, [idempotency/NOTES.md](idempotency/NOTES.md): moto ignores the idempotency token of many Create calls; an SDK retry after a lost response makes a second resource, or fails on a unique name. Measured on AWS: the same token returns the same resource.
-- `Paginator.tla`, [pagination/NOTES.md](pagination/NOTES.md): the paginate-and-delete loop loses items on moto (S3 ListObjectVersions, SSM GetParametersByPath, Secrets Manager ListSecrets, DynamoDB ListTables, autoscaling). Not measured on AWS yet.
-- `S3Versioning.tla`, [s3v/NOTES.md](s3v/NOTES.md): DeleteObject in a suspended bucket on a key with a delete marker crashes moto; most other versioning differences are in open PRs #10427, #10428, #10705.
+- `Paginator.tla`, [pagination/NOTES.md](pagination/NOTES.md): the paginate-and-delete loop loses items on moto (S3 ListObjectVersions, SSM GetParametersByPath, Secrets Manager ListSecrets, DynamoDB ListTables, autoscaling). Measured on AWS: the same loops return every item.
+- `S3Versioning.tla`, [s3v/NOTES.md](s3v/NOTES.md): DeleteObject in a suspended bucket on a key with a delete marker crashes moto (AWS adds a null marker); deleting a lone delete marker by id lacks `DeleteMarker: true`, and CopyObject into a suspended bucket lacks `VersionId: null` (both measured on AWS); most other versioning differences are in open PRs #10427, #10428, #10705.
 
 ## Reported
 
