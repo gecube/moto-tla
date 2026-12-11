@@ -112,6 +112,12 @@ uvx --from 'moto[server]==5.2.7' moto_server -p 15000 &
 uvx --with boto3 python -I repro/sqs_fifo.py --endpoint http://127.0.0.1:15000 --runs 10
 ```
 
+## Other models (local, not reported)
+
+- `Idempotency.tla`, [idempotency/NOTES.md](idempotency/NOTES.md): moto ignores the idempotency token of many Create calls; an SDK retry after a lost response makes a second resource, or fails on a unique name. Measured on AWS: the same token returns the same resource.
+- `Paginator.tla`, [pagination/NOTES.md](pagination/NOTES.md): the paginate-and-delete loop loses items on moto (S3 ListObjectVersions, SSM GetParametersByPath, Secrets Manager ListSecrets, DynamoDB ListTables, autoscaling). Not measured on AWS yet.
+- `S3Versioning.tla`, [s3v/NOTES.md](s3v/NOTES.md): DeleteObject in a suspended bucket on a key with a delete marker crashes moto; most other versioning differences are in open PRs #10427, #10428, #10705.
+
 ## Reported
 
 - [moto#10708](https://github.com/getmoto/moto/issues/10708): a long poll returns a message from a group in flight (`StaleGroups`).
