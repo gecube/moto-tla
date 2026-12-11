@@ -1,0 +1,15 @@
+# python -I repro/pagination_defaults.py, 2026-12-11 21:02:46
+# moto 5.2.7
+s3_object_versions         1005 versions, delete(): ok; left 5; DeleteBucket BucketNotEmpty
+ssm_parameters_by_path     25 parameters, deleted 15, left (first page) 10
+secrets                    150 secrets, deleted 100, left 50
+secrets_recovery_window    150 secrets, scheduled 100, still listed 50
+dynamodb_tables            150 tables, deleted 100, left 50
+launch_configurations      60 launch configurations, deleted 50, then ValueError: list.index(x): x not in list; left 10
+# moto 5.2.8.dev
+s3_object_versions         1005 versions, delete(): ok; left 5; DeleteBucket BucketNotEmpty
+ssm_parameters_by_path     25 parameters, deleted 15, left (first page) 10
+secrets                    150 secrets, deleted 100, left 50
+secrets_recovery_window    150 secrets, scheduled 100, still listed 50
+dynamodb_tables            150 tables, deleted 100, left 50
+launch_configurations      60 launch configurations, deleted 50, then InvalidToken; left 10

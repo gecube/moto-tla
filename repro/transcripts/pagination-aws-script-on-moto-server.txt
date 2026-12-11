@@ -1,0 +1,10 @@
+# repro/pagination_aws.py checked against moto 5.2.7 moto_server on :15002 (NOT AWS), 2026-12-11
+# python -I repro/pagination_aws.py --endpoint http://127.0.0.1:15002
+# prefix tla-pg-7825e1, http://127.0.0.1:15002
+ssm by path, own       DIFFERS: end; returned 4 of 7; missing ['/tla-pg-7825e1/p-2', '/tla-pg-7825e1/p-3', '/tla-pg-7825e1/p-6']
+s3 versions, own       DIFFERS: end; returned 2 of 7; missing ['fb8689cc-1068-47fe-ac08-1c7d1a3e2cbb', '512f1f4b-b07d-4b46-989f-48dbc5ccbb49', '4bb5d6f2-0947-4033-84d0-2a1f5c860c03', '99ae1b79-1eec-46ff-a773-b43387c6127f', 'ed5c109a-1709-40a0-ac9f-93c44d79f7ef']
+secrets, own           DIFFERS: end; returned 4 of 7; missing ['tla-pg-7825e1-s-2', 'tla-pg-7825e1-s-3', 'tla-pg-7825e1-s-6']
+dynamodb tables, own   DIFFERS: end; returned 2 of 7; missing ['tla-pg-7825e1-t-2', 'tla-pg-7825e1-t-3', 'tla-pg-7825e1-t-4', 'tla-pg-7825e1-t-5', 'tla-pg-7825e1-t-6']
+launch configs, own    DIFFERS: error ResponseParserError; returned 2 of 7; missing ['tla-pg-7825e1-lc-2', 'tla-pg-7825e1-lc-3', 'tla-pg-7825e1-lc-4', 'tla-pg-7825e1-lc-5', 'tla-pg-7825e1-lc-6']
+iam roles, head        DIFFERS: error InvalidToken; returned 2 of 6; missing ['tla-pg-7825e1-r-0', 'tla-pg-7825e1-r-1', 'tla-pg-7825e1-r-3', 'tla-pg-7825e1-r-5']
+log groups, head       DIFFERS: end; returned 2 of 6; missing ['tla-pg-7825e1/g-3', 'tla-pg-7825e1/g-4', 'tla-pg-7825e1/g-5', 'tla-pg-7825e1/g-6']

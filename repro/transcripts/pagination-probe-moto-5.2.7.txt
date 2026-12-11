@@ -1,0 +1,27 @@
+# moto 5.2.7 (pip), mock_aws in-process, 2026-12-11 21:02:23
+# python -I repro/pagination_probe.py
+dynamodb ListTables / DeleteTable                  own: ends early, missing ['pg-02', 'pg-03', 'pg-04', 'pg-05', 'pg-06'] head: ok (deleted pg-02)
+sqs ListQueues / DeleteQueue                       own: ok                                       head: error InvalidToken; missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+iam ListRoles / DeleteRole                         own: ok                                       head: error InvalidToken; missing ['pg-06', 'pg-02', 'pg-00', 'pg-01'] (deleted pg-03)
+iam ListUsers / DeleteUser                         own: ok                                       head: error InvalidToken; missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+iam ListPolicies(Local) / DeletePolicy             own: ok                                       head: error InvalidToken; missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+kms ListAliases / DeleteAlias                      own: ok                                       head: error InvalidMarkerException; missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+s3 ListObjects (Marker) / DeleteObject             own: ok                                       head: ok (deleted pg-02)
+s3 ListObjectsV2 / DeleteObject                    own: ok                                       head: ok (deleted pg-02)
+s3 ListObjectVersions / DeleteObject(VersionId)    own: ends early, missing ['pg-02@958fec20-bb1d-40f1-a5fc-456bcfabef3c', 'pg-03@b61b921f-1821-4276-9660-6309b6a9e776', 'pg-04@729a22f1-1bd0-4923-87a8-569a07352f4d', 'pg-05@15aa236a-b3a5-474b-a21a-1e779d3686b3', 'pg-06@3de75ec7-1a2a-41b4-8b9e-33468c88706c'] head: ok (deleted pg-02@bc55bde9-32a0-4b60-9c6f-52e66c890098)
+logs DescribeLogGroups / DeleteLogGroup            own: ok                                       head: ends early, missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+events ListRules / DeleteRule                      own: ok                                       head: ends early, missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+secretsmanager ListSecrets / DeleteSecret(force)   own: ends early, missing ['pg-02', 'pg-03', 'pg-06'] head: ok (deleted pg-02)
+ssm DescribeParameters / DeleteParameter           own: ok                                       head: single page
+ssm GetParametersByPath / DeleteParameter          own: ends early, missing ['pg-02', 'pg-03', 'pg-06'] head: ok (deleted pg-02)
+ecr DescribeRepositories / DeleteRepository        own: ok                                       head: single page
+autoscaling DescribeLaunchConfigurations / Delete  own: error ValueError; missing ['pg-02', 'pg-03', 'pg-04', 'pg-05', 'pg-06'] head: ok (deleted pg-02)
+kinesis ListStreams / DeleteStream                 own: ok                                       head: ends early, missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+glue GetDatabases / DeleteDatabase                 own: ok                                       head: single page
+cloudwatch DescribeAlarms / DeleteAlarms           own: ok                                       head: single page
+ecs ListClusters / DeleteCluster                   own: ok                                       head: single page
+stepfunctions ListStateMachines / Delete           own: ok                                       head: error InvalidToken; missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+elbv2 DescribeTargetGroups / Delete                own: ok                                       head: single page
+route53 ListHostedZones / DeleteHostedZone         own: ok                                       head: error InvalidToken; missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+ec2 DescribeSecurityGroups / Delete                own: ok                                       head: single page
+lambda ListFunctions / DeleteFunction              own: ok                                       head: single page

@@ -1,0 +1,27 @@
+# moto master 198484c (+ SQS fixes, branch tla-all-fixes c3c90f5; nothing here touches SQS pagination), mock_aws in-process, 2026-12-11 21:02:34
+# python -I repro/pagination_probe.py
+dynamodb ListTables / DeleteTable                  own: ends early, missing ['pg-02', 'pg-03', 'pg-04', 'pg-05', 'pg-06'] head: ok (deleted pg-02)
+sqs ListQueues / DeleteQueue                       own: ok                                       head: error InvalidToken; missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+iam ListRoles / DeleteRole                         own: ok                                       head: error InvalidToken; missing ['pg-05', 'pg-01', 'pg-02', 'pg-06'] (deleted pg-03)
+iam ListUsers / DeleteUser                         own: ok                                       head: error InvalidToken; missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+iam ListPolicies(Local) / DeletePolicy             own: ok                                       head: error InvalidToken; missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+kms ListAliases / DeleteAlias                      own: ok                                       head: error InvalidMarkerException; missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+s3 ListObjects (Marker) / DeleteObject             own: ok                                       head: ok (deleted pg-02)
+s3 ListObjectsV2 / DeleteObject                    own: ok                                       head: ok (deleted pg-02)
+s3 ListObjectVersions / DeleteObject(VersionId)    own: ends early, missing ['pg-02@f675f090-6cb0-4579-8f6b-f9d60d536310', 'pg-03@13076857-64d3-44b6-b36d-2eb9dbe3d640', 'pg-04@fd1c645d-a8e7-424f-ab69-34ae6f50f3de', 'pg-05@f5ba4106-b0e2-4260-8f95-368915ab0bb7', 'pg-06@3ca3057e-9e62-43c0-b1f6-5ada1fa8f9ad'] head: ok (deleted pg-02@71334751-5a8a-4d85-92ca-50bbfb044efd)
+logs DescribeLogGroups / DeleteLogGroup            own: ok                                       head: ends early, missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+events ListRules / DeleteRule                      own: ok                                       head: ends early, missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+secretsmanager ListSecrets / DeleteSecret(force)   own: ends early, missing ['pg-02', 'pg-03', 'pg-06'] head: ok (deleted pg-02)
+ssm DescribeParameters / DeleteParameter           own: ok                                       head: single page
+ssm GetParametersByPath / DeleteParameter          own: ends early, missing ['pg-02', 'pg-03', 'pg-06'] head: ok (deleted pg-02)
+ecr DescribeRepositories / DeleteRepository        own: ok                                       head: single page
+autoscaling DescribeLaunchConfigurations / Delete  own: error InvalidToken; missing ['pg-02', 'pg-03', 'pg-04', 'pg-05', 'pg-06'] head: ok (deleted pg-02)
+kinesis ListStreams / DeleteStream                 own: ok                                       head: ends early, missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+glue GetDatabases / DeleteDatabase                 own: ok                                       head: single page
+cloudwatch DescribeAlarms / DeleteAlarms           own: ok                                       head: single page
+ecs ListClusters / DeleteCluster                   own: ok                                       head: single page
+stepfunctions ListStateMachines / Delete           own: ok                                       head: error InvalidToken; missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+elbv2 DescribeTargetGroups / Delete                own: ok                                       head: single page
+route53 ListHostedZones / DeleteHostedZone         own: ok                                       head: error InvalidToken; missing ['pg-03', 'pg-04', 'pg-05', 'pg-06'] (deleted pg-02)
+ec2 DescribeSecurityGroups / Delete                own: ok                                       head: single page
+lambda ListFunctions / DeleteFunction              own: ok                                       head: single page
