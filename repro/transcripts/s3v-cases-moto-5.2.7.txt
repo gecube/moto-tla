@@ -1,0 +1,52 @@
+# moto 5.2.7 (pip), moto_server on :15002, 2026-12-11 21:00:56
+# python -I repro/s3v_cases.py --endpoint http://127.0.0.1:15002
+suspended_delete_version: Two versions, versioning suspended, delete the older one by id.
+  delete v1: OK
+  left: []
+  -> DIFFERS from the documentation
+suspended_delete_absent_null: One version, versioning suspended, delete VersionId=null (there is none).
+  delete null: OK
+  left: []
+  -> DIFFERS from the documentation
+suspended_delete_with_marker: A delete marker on the key, versioning suspended, then a simple delete.
+  simple delete: 500 500
+  -> DIFFERS from the documentation
+  cleanup: ClientError An error occurred (500) when calling the DeleteObject operation (reached max ret
+suspended_delete_version_with_marker: A delete marker on the key, versioning suspended, delete the object version by id.
+  delete v1: 500 500
+  -> DIFFERS from the documentation
+  cleanup: ClientError An error occurred (500) when calling the DeleteObject operation (reached max ret
+delete_marker_header: Delete the only delete marker (over an object) by its version id.
+  delete the marker by id: {'VersionId': 'bc1ae82b-e135-4712-a4e1-f6521b56e1b0'}
+  -> DIFFERS from the documentation
+put_version_id_suspended: PutObject in a suspended bucket: the VersionId in the response.
+  put: OK
+  -> DIFFERS from the documentation
+copy_version_id_suspended: CopyObject into a suspended bucket: the VersionId in the response.
+  copy: OK
+  -> DIFFERS from the documentation
+
+# the same in-process (mock_aws): python -I repro/s3v_cases.py --inprocess
+suspended_delete_version: Two versions, versioning suspended, delete the older one by id.
+  delete v1: OK
+  left: []
+  -> DIFFERS from the documentation
+suspended_delete_absent_null: One version, versioning suspended, delete VersionId=null (there is none).
+  delete null: OK
+  left: []
+  -> DIFFERS from the documentation
+suspended_delete_with_marker: A delete marker on the key, versioning suspended, then a simple delete.
+  -> moto raised AttributeError: 'FakeDeleteMarker' object has no attribute 'dispose'
+  cleanup: AttributeError 'FakeDeleteMarker' object has no attribute 'dispose'
+suspended_delete_version_with_marker: A delete marker on the key, versioning suspended, delete the object version by id.
+  -> moto raised AttributeError: 'FakeDeleteMarker' object has no attribute 'dispose'
+  cleanup: AttributeError 'FakeDeleteMarker' object has no attribute 'dispose'
+delete_marker_header: Delete the only delete marker (over an object) by its version id.
+  delete the marker by id: {'VersionId': '4f5ddb88-8ca4-4a05-8f4d-e0e76f7bb936'}
+  -> DIFFERS from the documentation
+put_version_id_suspended: PutObject in a suspended bucket: the VersionId in the response.
+  put: OK
+  -> DIFFERS from the documentation
+copy_version_id_suspended: CopyObject into a suspended bucket: the VersionId in the response.
+  copy: OK
+  -> DIFFERS from the documentation

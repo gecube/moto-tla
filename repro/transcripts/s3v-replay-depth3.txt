@@ -1,0 +1,19 @@
+# moto 5.2.7 in-process, 2026-12-11
+# python -I repro/s3v_replay.py --depth 3   (unmasked: the first mismatch of each sequence; the ones open PRs change show up first)
+819 sequences (123 run, 696 skipped), 4 mismatch signatures
+
+[Del response in Enabled]
+  seq: Enable -> Del
+  moto VersionId=None DeleteMarker=None, oracle VersionId='v1' DeleteMarker=True
+
+[Del response in Suspended]
+  seq: Enable -> Suspend -> Del
+  moto VersionId=None DeleteMarker=None, oracle VersionId='null' DeleteMarker=True
+
+[GET after Del in Enabled]
+  seq: Enable -> Put -> Del
+  moto {'status': 404, 'delete_marker': None}, oracle {'status': 404, 'delete_marker': True}
+
+[Put VersionId in Suspended]
+  seq: Enable -> Suspend -> Put
+  moto None, oracle 'null'

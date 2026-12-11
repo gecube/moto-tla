@@ -1,0 +1,28 @@
+# moto 5.2.7 in-process, 2026-12-11
+# python -I repro/s3v_replay.py --depth 5 --mask
+66429 sequences (2818 run, 63611 skipped), 6 mismatch signatures (masked)
+
+[DelV of a delete marker over an object in Enabled: DeleteMarker]
+  seq: Enable -> Put -> Del -> DelV:latest
+  moto None, oracle True
+
+[GET after DelV:null in Suspended]
+  seq: Enable -> Put -> Suspend -> DelV:null
+  moto {'status': 404}, oracle {'status': 200, 'body': 'b1'}
+
+[DelV of a delete marker alone in Enabled: DeleteMarker]
+  seq: Enable -> Put -> Del -> DelV:oldest -> DelV:latest
+  moto None, oracle True
+
+[GET after DelV:latest in Suspended]
+  seq: Enable -> Put -> Put -> Suspend -> DelV:latest
+  moto {'status': 404}, oracle {'status': 200, 'body': 'b1'}
+
+[GET after DelV:oldest in Suspended]
+  seq: Enable -> Put -> Put -> Suspend -> DelV:oldest
+  moto {'status': 404}, oracle {'status': 200, 'body': 'b2'}
+
+[moto raises AttributeError at utils.py:132]
+  seq: Enable -> Put -> Del -> Suspend -> DelV:latest
+  'FakeDeleteMarker' object has no attribute 'dispose'
+

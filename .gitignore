@@ -3,3 +3,6 @@ cfg/m/
 jobs.txt
 jobs.redo
 idempotency/cfg/
+s3v/cfg/
+__pycache__/
+pagination/cfg/
