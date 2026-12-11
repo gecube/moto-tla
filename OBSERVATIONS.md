@@ -43,6 +43,25 @@ Real triggers (what makes these happen outside a test written for them):
 All four are deterministic on moto. None needs a race: 1 needs two calls
 to be open at once, which a long poll provides.
 
+## Upstream (checked 11.12.2026)
+
+- 2 and 3: open PR [moto#10497](https://github.com/getmoto/moto/pull/10497)
+  (29.10.2026, outside contributor, no review, no issue) makes the same
+  change as `fix-sqs-fifo-dedup`: deduplication ids in their own dict,
+  keyed by group with scope messageGroup, expired after 5 minutes. Known
+  upstream; no issue needed.
+- 4: moto accepts old handles on purpose since
+  [moto#4655](https://github.com/getmoto/moto/pull/4655) (2021, closes
+  #3435): "Old receipt handles should be kept, as it is possible to change
+  message visibility or delete a message using them", verified on AWS with
+  a standard queue (`test_delete_message_using_old_receipt_handle`). On a
+  FIFO queue AWS answers `InvalidParameterValue` (measured here), so the
+  finding is FIFO only, and `fix-sqs-fifo-stale-handle` changes only FIFO
+  queues. No issue or PR covers it. Open PR
+  [moto#10352](https://github.com/getmoto/moto/pull/10352) (performance)
+  keeps the current behaviour.
+- 1: no issue or PR found.
+
 ## Checked, not a bug
 
 - ChangeMessageVisibility on a message that is visible again: moto accepts
@@ -87,7 +106,7 @@ to be open at once, which a long poll provides.
 
 ## Open
 
-1. Issues to moto: decide which ones and when. The maintainer asks whether
+1. Issues to moto for 1 and 4 (2 and 3 are in #10497): decide which ones and when. The maintainer asks whether
    an issue comes from a real testing scenario. PRs: no (see the
    maintainer's habit of fixing issues himself).
 2. Not measured: 4 when the handle is the latest one but its visibility
