@@ -113,9 +113,8 @@ to be open at once, which a long poll provides.
 
 ## Open
 
-1. Watch moto#10708-10710 and PR #10497 for replies; answer only on command. The maintainer asks whether
-   an issue comes from a real testing scenario. PRs: no (see the
-   maintainer's habit of fixing issues himself).
+1. Watch moto#10708-10710 and PR #10497 for replies; answer only on
+   command. PRs: no (the maintainer fixes issues himself).
 2. Not measured: 4 when the handle is the latest one but its visibility
    timeout ended and nobody received the message again; 4 on a standard
    queue; the DeleteMessageBatch entry error for 4 (the fix reports
