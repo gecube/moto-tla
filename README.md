@@ -64,20 +64,20 @@ The traces:
   and it is stored a second time.
 - **IgnoreScope.** The message for G2 is dropped.
 
-## Runs on moto
+## Runs on moto and AWS
 
 `repro/sqs_fifo.py` runs each trace with boto3 against a moto server
 (`moto_server -p 15000`) or against AWS (`--aws`). Transcripts are in
 `repro/transcripts`, 10 runs each:
 
-| Scenario | moto 5.2.7 | moto with the fixes below |
-|---|---|---|
-| `group_longpoll`: B and C long poll an empty FIFO queue, m1 and m2 of one group arrive | 10/10 both get one | 0/10 |
-| `group_shortpoll` (control): the same two receives one after the other | 0/10 | 0/10 |
-| `resend_after_delete`: m1 received and deleted, sent again with the same deduplication id | 10/10 delivered again | 0/10 |
-| `scope_group`: scope messageGroup, the same id in G1 and G2 | 10/10 only G1 | 0/10 |
-| `stale_delete`: B stalls, C gets m1, B deletes with the old handle, C times out | 10/10 m1 gone | 10/10 (not fixed) |
-| `stale_delete_group`: the same, then B receives again | 10/10 B gets m2 while C has m1 | 10/10 (not fixed) |
+| Scenario | moto 5.2.7 (10 runs) | AWS (3 runs) | moto with the fixes below (10 runs) |
+|---|---|---|---|
+| `group_longpoll`: B and C long poll an empty FIFO queue, m1 and m2 of one group arrive | 10/10 both get one | 0/3: one gets m1, the other nothing | 0/10 |
+| `group_shortpoll` (control): the same two receives one after the other | 0/10 | 0/3 | 0/10 |
+| `resend_after_delete`: m1 received and deleted, sent again with the same deduplication id | 10/10 delivered again | 0/3: not delivered | 0/10 |
+| `scope_group`: scope messageGroup, the same id in G1 and G2 | 10/10 only G1 | 0/3: both | 0/10 |
+| `stale_delete`: B stalls, C gets m1, B deletes with the old handle, C times out | 10/10: the delete succeeds, m1 is gone | 0/3: `InvalidParameterValue` "The receipt handle has expired.", m1 comes back | 0/10, the same error |
+| `stale_delete_group`: the same, then B receives again | 10/10: B gets m2 while C has m1 | 0/3: the same error, B gets nothing | 0/10 |
 
 ## Fixes (local branches in ~/src/moto, not pushed)
 
@@ -89,13 +89,20 @@ The traces:
   in the queue, keyed by group when the scope is `messageGroup`. Tests
   `test_fifo_queue_send_duplicate_message_after_the_first_is_deleted` and
   `test_fifo_queue_deduplication_scope_message_group` fail without the fix.
-- With both fixes (`tla-all-fixes` db69ca4): `tests/test_sqs`, `tests/test_sns`
-  and the Lambda event source mapping tests pass, 402 passed and 2 skipped.
-
-`AnyHandle` is not fixed. The DeleteMessage page says an old handle does
-not delete, but [moto#3435](https://github.com/getmoto/moto/issues/3435)
-measured AWS accepting ChangeMessageVisibility where the page implies an
-error. So this one needs a measurement on AWS first.
+- `fix-sqs-fifo-stale-handle` 9251236: on a FIFO queue, DeleteMessage with
+  a handle that is not the message's latest answers like AWS
+  (`InvalidParameterValue`, "The receipt handle has expired.") and keeps
+  the message; DeleteMessageBatch reports it per entry. Test
+  `test_fifo_delete_message_with_the_handle_of_an_earlier_receive` fails
+  without the fix. The DeleteMessage page says such a request "succeeds,
+  but the message will not be deleted"; AWS measured here answers with an
+  error instead, so the fix follows AWS, not the page.
+- All four together: `tla-all-fixes` c3c90f5 (cfd7f7f merged them; c3c90f5
+  puts back a `@mock_aws` lost in the merge). `tests/test_sqs` and
+  `tests/test_sns` pass. The Lambda event source mapping tests pass when
+  run serially, 13 of 13, as on master. Under `-n 8` two or three of them
+  fail, different ones each run, including DynamoDB ones that do not touch
+  SQS.
 
 ## Run
 

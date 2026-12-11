@@ -1,0 +1,32 @@
+# AWS SQS, us-east-1, sandbox account, 2026-12-11; FIFO queues tla-*.fifo, all deleted afterwards
+# AWS_PROFILE=... python -I repro/sqs_fifo.py --aws --runs 3
+# (this first run stopped at stale_delete: AWS answered B's late DeleteMessage with an error,
+#  which the script did not catch yet; the queues were deleted by the finally block)
+group_longpoll       run 1: as documented  B=['m1'] C=[]
+group_longpoll       run 2: as documented  B=[] C=['m1']
+group_longpoll       run 3: as documented  B=[] C=['m1']
+group_longpoll       0/3 differ from the documentation
+group_shortpoll      run 1: as documented  first=['m1'] second=[]
+group_shortpoll      run 2: as documented  first=['m1'] second=[]
+group_shortpoll      run 3: as documented  first=['m1'] second=[]
+group_shortpoll      0/3 differ from the documentation
+resend_after_delete  run 1: as documented  after the resend: []
+resend_after_delete  run 2: as documented  after the resend: []
+resend_after_delete  run 3: as documented  after the resend: []
+resend_after_delete  0/3 differ from the documentation
+scope_group          run 1: as documented  received ['for G1', 'for G2']
+scope_group          run 2: as documented  received ['for G1', 'for G2']
+scope_group          run 3: as documented  received ['for G1', 'for G2']
+scope_group          0/3 differ from the documentation
+botocore.exceptions.ClientError: An error occurred (InvalidParameterValue) when calling the DeleteMessage operation: Value AQEB...= for parameter ReceiptHandle is invalid. Reason: The receipt handle has expired.
+
+# the script now records a DeleteMessage error; the two remaining scenarios:
+# AWS_PROFILE=... python -I repro/sqs_fifo.py --aws --runs 3 stale_delete stale_delete_group
+stale_delete         run 1: as documented  C got ['m1']; B's late delete: InvalidParameterValue (The receipt handle has expired.); after C's timeout: ['m1']
+stale_delete         run 2: as documented  C got ['m1']; B's late delete: InvalidParameterValue (The receipt handle has expired.); after C's timeout: ['m1']
+stale_delete         run 3: as documented  C got ['m1']; B's late delete: InvalidParameterValue (The receipt handle has expired.); after C's timeout: ['m1']
+stale_delete         0/3 differ from the documentation
+stale_delete_group   run 1: as documented  C=['m1'] B's late delete: InvalidParameterValue (The receipt handle has expired.); B again=[]
+stale_delete_group   run 2: as documented  C=['m1'] B's late delete: InvalidParameterValue (The receipt handle has expired.); B again=[]
+stale_delete_group   run 3: as documented  C=['m1'] B's late delete: InvalidParameterValue (The receipt handle has expired.); B again=[]
+stale_delete_group   0/3 differ from the documentation

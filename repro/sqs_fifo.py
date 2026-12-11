@@ -44,6 +44,15 @@ def recv(q, n=1, wait=0, vis=30):
     return r.get("Messages", [])
 
 
+def delete(q, handle):
+    """DeleteMessage; returns "ok" or the error code and message."""
+    try:
+        sqs.delete_message(QueueUrl=q, ReceiptHandle=handle)
+        return "ok"
+    except sqs.exceptions.ClientError as e:
+        return f"{e.response['Error']['Code']} ({e.response['Error']['Message'].rsplit('Reason: ', 1)[-1]})"
+
+
 def group_longpoll():
     """GroupExclusive with StaleGroups: two consumers long poll an empty queue,
     then m1 and m2 of group G arrive."""
@@ -105,10 +114,11 @@ def stale_delete():
     hb = recv(q, vis=VIS)[0]["ReceiptHandle"]
     time.sleep(STALL)
     hc = recv(q, vis=VIS)
-    sqs.delete_message(QueueUrl=q, ReceiptHandle=hb)
+    late = delete(q, hb)
     time.sleep(STALL)
     again = [m["Body"] for m in recv(q, wait=1)]
-    return not again, f"C got {[m['Body'] for m in hc]}; after C's timeout: {again or 'nothing'}"
+    return not again, (f"C got {[m['Body'] for m in hc]}; B's late delete: {late}; "
+                       f"after C's timeout: {again or 'nothing'}")
 
 
 def stale_delete_group():
@@ -120,9 +130,9 @@ def stale_delete_group():
     hb = recv(q, vis=VIS)[0]["ReceiptHandle"]
     time.sleep(STALL)
     c = [m["Body"] for m in recv(q, vis=30)]
-    sqs.delete_message(QueueUrl=q, ReceiptHandle=hb)
+    late = delete(q, hb)
     b2 = [m["Body"] for m in recv(q, wait=1)]
-    return bool(c and b2), f"C={c} B again={b2}"
+    return bool(c and b2), f"C={c} B's late delete: {late}; B again={b2}"
 
 
 ALL = [group_longpoll, group_shortpoll, resend_after_delete, scope_group,

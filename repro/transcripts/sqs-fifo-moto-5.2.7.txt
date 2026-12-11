@@ -1,14 +1,14 @@
-# moto 5.2.7 (pip), moto_server on :15000, 2026-12-11 19:48:16
+# moto 5.2.7 (pip), moto_server on :15000, 2026-12-11 20:03:41
 # python -I repro/sqs_fifo.py --endpoint http://127.0.0.1:15000 --runs 10
-group_longpoll       run 1: DIFFERS  B=['m1'] C=['m2']
-group_longpoll       run 2: DIFFERS  B=['m2'] C=['m1']
+group_longpoll       run 1: DIFFERS  B=['m2'] C=['m1']
+group_longpoll       run 2: DIFFERS  B=['m1'] C=['m2']
 group_longpoll       run 3: DIFFERS  B=['m1'] C=['m2']
 group_longpoll       run 4: DIFFERS  B=['m1'] C=['m2']
 group_longpoll       run 5: DIFFERS  B=['m2'] C=['m1']
-group_longpoll       run 6: DIFFERS  B=['m2'] C=['m1']
+group_longpoll       run 6: DIFFERS  B=['m1'] C=['m2']
 group_longpoll       run 7: DIFFERS  B=['m2'] C=['m1']
 group_longpoll       run 8: DIFFERS  B=['m2'] C=['m1']
-group_longpoll       run 9: DIFFERS  B=['m2'] C=['m1']
+group_longpoll       run 9: DIFFERS  B=['m1'] C=['m2']
 group_longpoll       run 10: DIFFERS  B=['m1'] C=['m2']
 group_longpoll       10/10 differ from the documentation
 group_shortpoll      run 1: as documented  first=['m1'] second=[]
@@ -44,25 +44,25 @@ scope_group          run 8: DIFFERS  received ['for G1']
 scope_group          run 9: DIFFERS  received ['for G1']
 scope_group          run 10: DIFFERS  received ['for G1']
 scope_group          10/10 differ from the documentation
-stale_delete         run 1: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 2: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 3: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 4: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 5: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 6: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 7: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 8: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 9: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 10: DIFFERS  C got ['m1']; after C's timeout: nothing
+stale_delete         run 1: DIFFERS  C got ['m1']; B's late delete: ok; after C's timeout: nothing
+stale_delete         run 2: DIFFERS  C got ['m1']; B's late delete: ok; after C's timeout: nothing
+stale_delete         run 3: DIFFERS  C got ['m1']; B's late delete: ok; after C's timeout: nothing
+stale_delete         run 4: DIFFERS  C got ['m1']; B's late delete: ok; after C's timeout: nothing
+stale_delete         run 5: DIFFERS  C got ['m1']; B's late delete: ok; after C's timeout: nothing
+stale_delete         run 6: DIFFERS  C got ['m1']; B's late delete: ok; after C's timeout: nothing
+stale_delete         run 7: DIFFERS  C got ['m1']; B's late delete: ok; after C's timeout: nothing
+stale_delete         run 8: DIFFERS  C got ['m1']; B's late delete: ok; after C's timeout: nothing
+stale_delete         run 9: DIFFERS  C got ['m1']; B's late delete: ok; after C's timeout: nothing
+stale_delete         run 10: DIFFERS  C got ['m1']; B's late delete: ok; after C's timeout: nothing
 stale_delete         10/10 differ from the documentation
-stale_delete_group   run 1: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 2: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 3: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 4: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 5: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 6: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 7: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 8: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 9: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 10: DIFFERS  C=['m1'] B again=['m2']
+stale_delete_group   run 1: DIFFERS  C=['m1'] B's late delete: ok; B again=['m2']
+stale_delete_group   run 2: DIFFERS  C=['m1'] B's late delete: ok; B again=['m2']
+stale_delete_group   run 3: DIFFERS  C=['m1'] B's late delete: ok; B again=['m2']
+stale_delete_group   run 4: DIFFERS  C=['m1'] B's late delete: ok; B again=['m2']
+stale_delete_group   run 5: DIFFERS  C=['m1'] B's late delete: ok; B again=['m2']
+stale_delete_group   run 6: DIFFERS  C=['m1'] B's late delete: ok; B again=['m2']
+stale_delete_group   run 7: DIFFERS  C=['m1'] B's late delete: ok; B again=['m2']
+stale_delete_group   run 8: DIFFERS  C=['m1'] B's late delete: ok; B again=['m2']
+stale_delete_group   run 9: DIFFERS  C=['m1'] B's late delete: ok; B again=['m2']
+stale_delete_group   run 10: DIFFERS  C=['m1'] B's late delete: ok; B again=['m2']
 stale_delete_group   10/10 differ from the documentation

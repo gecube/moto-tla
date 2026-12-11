@@ -1,4 +1,4 @@
-# moto master 198484c + fix-sqs-fifo-longpoll-group 6cca6cc + fix-sqs-fifo-dedup 6e14d03 (branch tla-all-fixes db69ca4), moto_server on :15001, 2026-12-11 19:51:12
+# moto master 198484c + fix-sqs-fifo-longpoll-group 6cca6cc + fix-sqs-fifo-dedup 6e14d03 + fix-sqs-fifo-stale-handle 9251236 (branch tla-all-fixes cfd7f7f; c3c90f5 only fixes a test decorator), moto_server on :15001, 2026-12-11 20:14:10
 # python -I repro/sqs_fifo.py --endpoint http://127.0.0.1:15001 --runs 10
 group_longpoll       run 1: as documented  B=['m1'] C=[]
 group_longpoll       run 2: as documented  B=['m1'] C=[]
@@ -6,8 +6,8 @@ group_longpoll       run 3: as documented  B=['m1'] C=[]
 group_longpoll       run 4: as documented  B=['m1'] C=[]
 group_longpoll       run 5: as documented  B=['m1'] C=[]
 group_longpoll       run 6: as documented  B=['m1'] C=[]
-group_longpoll       run 7: as documented  B=['m1'] C=[]
-group_longpoll       run 8: as documented  B=['m1'] C=[]
+group_longpoll       run 7: as documented  B=[] C=['m1']
+group_longpoll       run 8: as documented  B=[] C=['m1']
 group_longpoll       run 9: as documented  B=[] C=['m1']
 group_longpoll       run 10: as documented  B=['m1'] C=[]
 group_longpoll       0/10 differ from the documentation
@@ -44,25 +44,25 @@ scope_group          run 8: as documented  received ['for G1', 'for G2']
 scope_group          run 9: as documented  received ['for G1', 'for G2']
 scope_group          run 10: as documented  received ['for G1', 'for G2']
 scope_group          0/10 differ from the documentation
-stale_delete         run 1: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 2: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 3: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 4: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 5: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 6: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 7: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 8: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 9: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         run 10: DIFFERS  C got ['m1']; after C's timeout: nothing
-stale_delete         10/10 differ from the documentation
-stale_delete_group   run 1: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 2: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 3: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 4: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 5: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 6: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 7: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 8: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 9: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   run 10: DIFFERS  C=['m1'] B again=['m2']
-stale_delete_group   10/10 differ from the documentation
+stale_delete         run 1: as documented  C got ['m1']; B's late delete: InvalidParameterValue (The receipt handle has expired.); after C's timeout: ['m1']
+stale_delete         run 2: as documented  C got ['m1']; B's late delete: InvalidParameterValue (The receipt handle has expired.); after C's timeout: ['m1']
+stale_delete         run 3: as documented  C got ['m1']; B's late delete: InvalidParameterValue (The receipt handle has expired.); after C's timeout: ['m1']
+stale_delete         run 4: as documented  C got ['m1']; B's late delete: InvalidParameterValue (The receipt handle has expired.); after C's timeout: ['m1']
+stale_delete         run 5: as documented  C got ['m1']; B's late delete: InvalidParameterValue (The receipt handle has expired.); after C's timeout: ['m1']
+stale_delete         run 6: as documented  C got ['m1']; B's late delete: InvalidParameterValue (The receipt handle has expired.); after C's timeout: ['m1']
+stale_delete         run 7: as documented  C got ['m1']; B's late delete: InvalidParameterValue (The receipt handle has expired.); after C's timeout: ['m1']
+stale_delete         run 8: as documented  C got ['m1']; B's late delete: InvalidParameterValue (The receipt handle has expired.); after C's timeout: ['m1']
+stale_delete         run 9: as documented  C got ['m1']; B's late delete: InvalidParameterValue (The receipt handle has expired.); after C's timeout: ['m1']
+stale_delete         run 10: as documented  C got ['m1']; B's late delete: InvalidParameterValue (The receipt handle has expired.); after C's timeout: ['m1']
+stale_delete         0/10 differ from the documentation
+stale_delete_group   run 1: as documented  C=['m1'] B's late delete: InvalidParameterValue (The receipt handle has expired.); B again=[]
+stale_delete_group   run 2: as documented  C=['m1'] B's late delete: InvalidParameterValue (The receipt handle has expired.); B again=[]
+stale_delete_group   run 3: as documented  C=['m1'] B's late delete: InvalidParameterValue (The receipt handle has expired.); B again=[]
+stale_delete_group   run 4: as documented  C=['m1'] B's late delete: InvalidParameterValue (The receipt handle has expired.); B again=[]
+stale_delete_group   run 5: as documented  C=['m1'] B's late delete: InvalidParameterValue (The receipt handle has expired.); B again=[]
+stale_delete_group   run 6: as documented  C=['m1'] B's late delete: InvalidParameterValue (The receipt handle has expired.); B again=[]
+stale_delete_group   run 7: as documented  C=['m1'] B's late delete: InvalidParameterValue (The receipt handle has expired.); B again=[]
+stale_delete_group   run 8: as documented  C=['m1'] B's late delete: InvalidParameterValue (The receipt handle has expired.); B again=[]
+stale_delete_group   run 9: as documented  C=['m1'] B's late delete: InvalidParameterValue (The receipt handle has expired.); B again=[]
+stale_delete_group   run 10: as documented  C=['m1'] B's late delete: InvalidParameterValue (The receipt handle has expired.); B again=[]
+stale_delete_group   0/10 differ from the documentation

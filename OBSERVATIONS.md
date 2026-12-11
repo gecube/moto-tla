@@ -1,15 +1,23 @@
 # Observations
 
 As of 11.12.2026, moto 5.2.7 / master 198484c. Nothing here is reported yet.
+All four findings are measured on AWS.
 
 ## Found, reproduced on moto
 
-| # | What | Model | moto | Documented | AWS measured | Fix |
+| # | What | Model | moto 5.2.7 | Documented | AWS (3 runs) | Fix |
 |---|---|---|---|---|---|---|
-| 1 | A long poll on a FIFO queue returns a message of a group that is in flight | StaleGroups | 10/10 | yes (ReceiveMessage) | no | `fix-sqs-fifo-longpoll-group` 6cca6cc |
-| 2 | Deduplication forgets a message once it is deleted | DedupPresent | 10/10 | yes (SendMessage) | no | `fix-sqs-fifo-dedup` 6e14d03 |
-| 3 | `DeduplicationScope=messageGroup` is ignored; the second group's message is dropped | IgnoreScope | 10/10 | yes (SetQueueAttributes) | no | `fix-sqs-fifo-dedup` 6e14d03 |
-| 4 | DeleteMessage with an old receipt handle deletes the message; on FIFO it frees the group while another consumer has the message | AnyHandle | 10/10 | DeleteMessage page | needed | none |
+| 1 | A long poll on a FIFO queue returns a message of a group that is in flight | StaleGroups | 10/10 | yes (ReceiveMessage, FIFO delivery logic) | 0/3: one consumer gets m1, the other nothing | `fix-sqs-fifo-longpoll-group` 6cca6cc |
+| 2 | Deduplication forgets a message once it is deleted | DedupPresent | 10/10 | yes (SendMessage) | 0/3: the resend is not delivered | `fix-sqs-fifo-dedup` 6e14d03 |
+| 3 | `DeduplicationScope=messageGroup` is ignored; the second group's message is dropped | IgnoreScope | 10/10 | yes (SetQueueAttributes) | 0/3: both delivered | `fix-sqs-fifo-dedup` 6e14d03 |
+| 4 | DeleteMessage with the handle of an earlier receive deletes the message; on FIFO it frees the group while another consumer has the message | AnyHandle | 10/10 | DeleteMessage page ("succeeds, but the message will not be deleted") | 0/3: `InvalidParameterValue` "The receipt handle has expired.", the message stays with the new holder | `fix-sqs-fifo-stale-handle` 9251236 |
+
+AWS: us-east-1, the sandbox account, `repro/transcripts/sqs-fifo-aws.txt`.
+For 4, AWS answers with an error rather than the documented silent
+success; either way the message is kept. Measured on FIFO queues only:
+what a standard queue does with an earlier handle is not measured. With
+all four fixes (`tla-all-fixes` c3c90f5) moto prints the same as AWS in
+every scenario (`sqs-fifo-fixed.txt`, 0/10).
 
 Real triggers (what makes these happen outside a test written for them):
 
@@ -79,11 +87,13 @@ to be open at once, which a long poll provides.
 
 ## Open
 
-1. Measure 1-4 on AWS with `repro/sqs_fifo.py --aws` (it creates FIFO
-   queues `tla-*.fifo` and deletes them).
-2. If AWS keeps a message after a delete with an old handle: a fix for 4.
-3. Issues to moto: decide which ones and when. The maintainer asks whether
-   an issue comes from a real testing scenario.
-4. Next models: S3 versioning (the null version, delete markers),
+1. Issues to moto: decide which ones and when. The maintainer asks whether
+   an issue comes from a real testing scenario. PRs: no (see the
+   maintainer's habit of fixing issues himself).
+2. Not measured: 4 when the handle is the latest one but its visibility
+   timeout ended and nobody received the message again; 4 on a standard
+   queue; the DeleteMessageBatch entry error for 4 (the fix reports
+   `InvalidParameterValue` per entry by analogy).
+3. Next models: S3 versioning (the null version, delete markers),
    idempotency tokens on Create calls under SDK retries (relevant to the
    ack-tla stand), pagination tokens while items are deleted.
