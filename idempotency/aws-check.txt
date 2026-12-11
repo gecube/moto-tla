@@ -1,0 +1,13 @@
+# AWS, us-east-1, sandbox account, 2026-12-11; each Create sent twice with the same token, then deleted
+# AWS_PROFILE=... python -I aws_check.py
+ec2 CreateRouteTable               first=rtb-0813ebfd344e23455 second=rtb-0813ebfd344e23455 -> same
+ec2 CreateNetworkAcl               first=acl-025178c766998afa1 second=acl-025178c766998afa1 -> same
+ec2 CreateLaunchTemplate           first=lt-0e27284d056bbf032 second=lt-0e27284d056bbf032 -> same
+athena CreateNamedQuery            first=60f5beaa-2fd5-4fa6-b3d9-33a78cf8625f second=60f5beaa-2fd5-4fa6-b3d9-33a78cf8625f -> same
+ssm CreateMaintenanceWindow        first=mw-099cc0a749fc625c9 second=mw-099cc0a749fc625c9 -> same
+ssm CreatePatchBaseline            first=error ValidationException second=error ValidationException -> same
+servicediscovery CreateHttpNamespace first=diait3rxybof7q7rm5mjol2db7q3jpzh-jt6ecz20 second=diait3rxybof7q7rm5mjol2db7q3jpzh-jt6ecz20 -> same
+amp CreateWorkspace                first=ws-19313f8a-b59b-4e92-8d9b-92e9acb1bd57 second=ws-19313f8a-b59b-4e92-8d9b-92e9acb1bd57 -> same
+# cleanup: each ID was listed twice, so the second delete of each answered NotFound
+# (or DELETING for the workspace); a check afterwards found no tla-* resources left.
+# CreatePatchBaseline: the script's parameters failed validation, not measured.

@@ -86,9 +86,15 @@ which has a token.
 "idempotency token", "IdempotentParameterMismatch", "CallerReference",
 "clientToken duplicate"): nothing about it.
 
-## To measure on AWS (needs permission)
+## Measured on AWS
 
-`aws_check.py`: route table, network ACL, launch template, Athena named
-query, SSM maintenance window and patch baseline, Cloud Map namespace, AMP
-workspace, each created twice with the same token, then deleted. No cost
-beyond seconds of free resources.
+`aws_check.py` (`aws-check.txt`, us-east-1, 11.12.2026): each Create sent
+twice with the same token returns the same resource: ec2 CreateRouteTable,
+CreateNetworkAcl, CreateLaunchTemplate (no AlreadyExists), athena
+CreateNamedQuery, ssm CreateMaintenanceWindow, servicediscovery
+CreateHttpNamespace (the same operation id), amp CreateWorkspace. moto
+makes a second resource for six of them and fails CreateLaunchTemplate.
+ssm CreatePatchBaseline was not measured (the script's parameters failed
+validation). Everything was deleted; a check afterwards found nothing left.
+Not measured: eks CreateCluster, scheduler CreateSchedule, RunInstances,
+CreateVolume, CreateNetworkInterface, CreateNatGateway, route53, efs, mq.
