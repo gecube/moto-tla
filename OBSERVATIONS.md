@@ -1,6 +1,13 @@
 # Observations
 
-As of 11.12.2026, moto 5.2.7 / master 198484c. Nothing here is reported yet.
+As of 11.12.2026, moto 5.2.7 / master 198484c.
+
+Reported 11.12.2026, each issue says how it was found (a TLA+ model of the
+docs, measured on AWS, not from a failing test of ours):
+[moto#10708](https://github.com/getmoto/moto/issues/10708) (1),
+[moto#10709](https://github.com/getmoto/moto/issues/10709) (4),
+[moto#10710](https://github.com/getmoto/moto/issues/10710) (2 and 3,
+pointing to PR #10497). No PRs from us.
 All four findings are measured on AWS.
 
 ## Found, reproduced on moto
@@ -106,7 +113,7 @@ to be open at once, which a long poll provides.
 
 ## Open
 
-1. Issues to moto for 1 and 4 (2 and 3 are in #10497): decide which ones and when. The maintainer asks whether
+1. Watch moto#10708-10710 and PR #10497 for replies; answer only on command. The maintainer asks whether
    an issue comes from a real testing scenario. PRs: no (see the
    maintainer's habit of fixing issues himself).
 2. Not measured: 4 when the handle is the latest one but its visibility
