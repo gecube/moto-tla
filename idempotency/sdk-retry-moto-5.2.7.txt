@@ -1,0 +1,15 @@
+# moto 5.2.7 moto_server :15000, ack-tla repro/proxy.py :15100 losing the first response of each call, boto3 standard retries, 2026-12-11 20:52:11
+ec2 RunInstances                   the caller gets success                                 created: 2
+ec2 CreateRouteTable               the caller gets success                                 created: 2
+ec2 CreateNetworkAcl               the caller gets success                                 created: 2
+ec2 CreateNetworkInterface         the caller gets success                                 created: 2
+ec2 CreateVolume                   the caller gets success                                 created: 2
+ec2 CreateLaunchTemplate           the caller gets InvalidLaunchTemplateName.AlreadyExistsException created: 1
+ec2 CreateNatGateway               the caller gets Resource.AlreadyAssociated              created: 1
+amp CreateWorkspace                the caller gets success                                 created: 2
+ssm CreatePatchBaseline            the caller gets success                                 created: 2
+ssm CreateMaintenanceWindow        the caller gets success                                 created: 2
+athena CreateNamedQuery            the caller gets success                                 created: 2
+servicediscovery CreateHttpNamespace the caller gets success                                 created: 2
+eks CreateCluster                  the caller gets ResourceInUseException                  created: 1
+scheduler CreateSchedule           the caller gets ConflictException                       created: 1

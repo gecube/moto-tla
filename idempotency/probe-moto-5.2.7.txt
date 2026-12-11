@@ -1,0 +1,25 @@
+ec2 RunInstances                       DUPLICATE                                     resources after: 2
+ec2 CreateNatGateway                   retry fails: Resource.AlreadyAssociated       resources after: 1
+ec2 CreateRouteTable                   DUPLICATE                                     resources after: 3
+ec2 CreateNetworkAcl                   DUPLICATE                                     resources after: 3
+ec2 CreateLaunchTemplate               retry fails: InvalidLaunchTemplateName.AlreadyExistsException resources after: 1
+ec2 CreateManagedPrefixList            DUPLICATE                                     resources after: 2
+ec2 CreateVolume                       DUPLICATE                                     resources after: 4
+ec2 CreateNetworkInterface             DUPLICATE                                     resources after: 4
+efs CreateFileSystem                   retry fails: FileSystemAlreadyExists          resources after: 1
+efs CreateAccessPoint                  DUPLICATE                                     resources after: 2
+amp CreateWorkspace                    DUPLICATE                                     resources after: 2
+emr-containers CreateVirtualCluster    retry fails: ValidationException              resources after: 1
+eks CreateCluster                      retry fails: ResourceInUseException           resources after: 1
+eks CreateNodegroup                    retry fails: ResourceInUseException           resources after: 1
+secretsmanager CreateSecret            same resource                                 resources after: 1
+mq CreateBroker                        DUPLICATE                                     resources after: 2
+ssm CreatePatchBaseline                DUPLICATE                                     resources after: 2
+ssm CreateMaintenanceWindow            DUPLICATE                                     resources after: 2
+athena CreateNamedQuery                DUPLICATE                                     resources after: 2
+opensearchserverless CreateCollection  first fails: ValidationException              resources after: 0
+scheduler CreateSchedule               retry fails: ConflictException                resources after: 1
+servicediscovery CreateHttpNamespace   DUPLICATE                                     resources after: 2
+route53 CreateHostedZone               DUPLICATE                                     resources after: 2
+acm RequestCertificate                 same resource                                 resources after: 1
+cloudfront CreateDistribution          retry fails: DistributionAlreadyExists        resources after: 1
