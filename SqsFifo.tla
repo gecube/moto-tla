@@ -137,6 +137,8 @@ Expire(k) ==
     /\ q' = [q EXCEPT ![k].st = "vis"]
     /\ UNCHANGED <<sent, seen, poll, snap, hold, nextH>>
 
+Stall == \E k \in 1..Len(q) : Expire(k)
+
 \* Consumer c finishes and calls DeleteMessage with its handle.
 Delete(c) ==
     /\ hold[c] # None
@@ -150,7 +152,7 @@ Delete(c) ==
 Next ==
     \/ \E i \in Logical : Send(i)
     \/ \E c \in Consumers : StartPoll(c) \/ Receive(c) \/ Timeout(c) \/ Delete(c)
-    \/ \E k \in 1..Len(q) : Expire(k)
+    \/ Stall
 
 Spec == Init /\ [][Next]_vars
 
